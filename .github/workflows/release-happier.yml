@@ -52,7 +52,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - runner: macos-14
+          - runner: macos-15
             target: darwin-arm64
             goos: darwin
             goarch: arm64
@@ -145,6 +145,10 @@ jobs:
           agent_tags="mutagenagent,mutagensspl"
           build_tags_json='["mutagensidecar","mutagensspl","mutagenagent"]'
           agent_tags_json='["mutagenagent","mutagensspl"]'
+          # Retain the previous arm64 artifact deployment floor on the macOS 15 runner.
+          if [[ "${{ matrix.target }}" == darwin-arm64 ]]; then
+            export MACOSX_DEPLOYMENT_TARGET=14.0
+          fi
           case "${{ matrix.target }}" in
             windows-amd64) executable_suffix=".exe" ;;
             *) executable_suffix="" ;;
@@ -153,8 +157,14 @@ jobs:
           agent_relative_path="bin/happier-mutagen-agent${executable_suffix}"
           go build -trimpath -ldflags "${ldflags}" -tags "${manager_tags}" -o "${root}/${manager_relative_path}" ./cmd/mutagen-sidecar
           go build -trimpath -ldflags "${ldflags}" -tags "${agent_tags}" -o "${root}/${agent_relative_path}" ./cmd/mutagen-agent
-          "${root}/${manager_relative_path}" version
-          "${root}/${agent_relative_path}" version
+          expected_version="${GITHUB_REF_NAME#mutagen-v}"
+          for executable in "${root}/${manager_relative_path}" "${root}/${agent_relative_path}"; do
+            observed_version="$("${executable}" version)"
+            if [[ "${observed_version}" != "${expected_version}" ]]; then
+              printf '%s reports version %s, expected %s\n' "${executable}" "${observed_version}" "${expected_version}" >&2
+              exit 1
+            fi
+          done
           cp LICENSE "${root}/licenses/MUTAGEN-LICENSE"
           cp sspl/LICENSE "${root}/licenses/SSPL-LICENSE"
           # Mutagen's build-tag-aware canonical license registry includes its
