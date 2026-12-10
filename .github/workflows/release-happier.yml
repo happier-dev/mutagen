@@ -19,8 +19,8 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          go_archive=go1.22.12.linux-amd64.tar.gz
-          go_checksum=4fa4f869b0f7fc6bb1eb2660e74657fbf04cdd290b5aef905585c86051b34d43
+          go_archive=go1.26.11.linux-amd64.tar.gz
+          go_checksum=9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec
           curl --retry 5 --retry-all-errors --retry-delay 2 --retry-max-time 120 -fsSLO "https://go.dev/dl/${go_archive}"
           printf '%s  %s\n' "${go_checksum}" "${go_archive}" | sha256sum --check --strict -
           go_home="${RUNNER_TEMP}/verified-go"
@@ -36,7 +36,7 @@ jobs:
           bash scripts/ci/validate_release_tag.sh "${GITHUB_REF_NAME}"
           test "$(git rev-parse HEAD)" = "$(git rev-list -n 1 "${GITHUB_REF_NAME}")"
           test "$(git status --porcelain --untracked-files=all)" = ""
-          test "$(go env GOVERSION)" = "go1.22.12"
+          test "$(go env GOVERSION)" = "go1.26.11"
       - name: Run exact-commit source checks
         shell: bash
         run: |
@@ -97,11 +97,11 @@ jobs:
           # toolchain.goChecksum, so the build must install the exact go.dev/dl
           # archive pinned by that checksum and fail closed on any mismatch.
           case "${TARGET}" in
-            darwin-arm64) go_archive=go1.22.12.darwin-arm64.tar.gz; go_checksum=416c35218edb9d20990b5d8fc87be655d8b39926f15524ea35c66ee70273050d ;;
-            darwin-amd64) go_archive=go1.22.12.darwin-amd64.tar.gz; go_checksum=e7bbe07e96f0bd3df04225090fe1e7852ed33af37c43a23e16edbbb3b90a5b7c ;;
-            linux-amd64) go_archive=go1.22.12.linux-amd64.tar.gz; go_checksum=4fa4f869b0f7fc6bb1eb2660e74657fbf04cdd290b5aef905585c86051b34d43 ;;
-            linux-arm64) go_archive=go1.22.12.linux-arm64.tar.gz; go_checksum=fd017e647ec28525e86ae8203236e0653242722a7436929b1f775744e26278e7 ;;
-            windows-amd64) go_archive=go1.22.12.windows-amd64.zip; go_checksum=2ceda04074eac51f4b0b85a9fcca38bcd49daee24bed9ea1f29958a8e22673a6 ;;
+            darwin-arm64) go_archive=go1.26.11.darwin-arm64.tar.gz; go_checksum=e3a42e67a7a8acf450ebada2b074c7ca863000ca514907b7185b45e8f5cdff57 ;;
+            darwin-amd64) go_archive=go1.26.11.darwin-amd64.tar.gz; go_checksum=394baae971332f2bc783d6e2004ae57101479bd3b06ed8209a3fe3570d4ce498 ;;
+            linux-amd64) go_archive=go1.26.11.linux-amd64.tar.gz; go_checksum=9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec ;;
+            linux-arm64) go_archive=go1.26.11.linux-arm64.tar.gz; go_checksum=6c2f29b458b5add0835f18b776f69c8881a6d88428f1484a6da55755e620757e ;;
+            windows-amd64) go_archive=go1.26.11.windows-amd64.zip; go_checksum=71ae086f0137e665f855a811cc119152b6a783e0bbc1b906e709f46d80141eb0 ;;
             *) echo "unsupported target: ${TARGET}" >&2; exit 1 ;;
           esac
           curl --retry 5 --retry-all-errors --retry-delay 2 --retry-max-time 120 -fsSLO "https://go.dev/dl/${go_archive}"
@@ -126,7 +126,7 @@ jobs:
           bash scripts/ci/validate_release_tag.sh "${GITHUB_REF_NAME}"
           test "$(git tag --points-at HEAD)" = "${GITHUB_REF_NAME}"
           test "$(git status --porcelain --untracked-files=all)" = ""
-          test "$(go env GOVERSION)" = "go1.22.12"
+          test "$(go env GOVERSION)" = "go1.26.11"
           test -f sspl/LICENSE
           git grep -q 'go:build mutagensspl' -- sspl pkg
       - name: Build manager and agent pair
@@ -171,14 +171,14 @@ jobs:
           agent_sha="$(sha256_file "${root}/${agent_relative_path}")"
           fork_commit="$(git rev-parse HEAD)"
           case "${{ matrix.target }}" in
-            darwin-arm64) go_checksum=416c35218edb9d20990b5d8fc87be655d8b39926f15524ea35c66ee70273050d ;;
-            darwin-amd64) go_checksum=e7bbe07e96f0bd3df04225090fe1e7852ed33af37c43a23e16edbbb3b90a5b7c ;;
-            linux-amd64) go_checksum=4fa4f869b0f7fc6bb1eb2660e74657fbf04cdd290b5aef905585c86051b34d43 ;;
-            linux-arm64) go_checksum=fd017e647ec28525e86ae8203236e0653242722a7436929b1f775744e26278e7 ;;
-            windows-amd64) go_checksum=2ceda04074eac51f4b0b85a9fcca38bcd49daee24bed9ea1f29958a8e22673a6 ;;
+            darwin-arm64) go_checksum=e3a42e67a7a8acf450ebada2b074c7ca863000ca514907b7185b45e8f5cdff57 ;;
+            darwin-amd64) go_checksum=394baae971332f2bc783d6e2004ae57101479bd3b06ed8209a3fe3570d4ce498 ;;
+            linux-amd64) go_checksum=9849f4e04ee35303714e34fbc3ac8ab44ea3e448a95aa182f91e3b9b79c710ec ;;
+            linux-arm64) go_checksum=6c2f29b458b5add0835f18b776f69c8881a6d88428f1484a6da55755e620757e ;;
+            windows-amd64) go_checksum=71ae086f0137e665f855a811cc119152b6a783e0bbc1b906e709f46d80141eb0 ;;
           esac
           cat > "${root}/.happier-mutagen-engine.json" <<EOF
-          {"format":"happier-mutagen-engine","schemaVersion":1,"component":"mutagen-engine","engineVersion":"${GITHUB_REF_NAME#mutagen-v}","forkCommit":"${fork_commit}","forkBranch":"happier/external-stream-v1","sourceRepository":"https://github.com/happier-dev/mutagen","sourceTag":"${GITHUB_REF_NAME}","sourceArchive":"happier-mutagen-source-${GITHUB_REF_NAME}.tar.gz","transportSpikeCommit":"cd8069cf8b945dfa0d0f47d8685322c6f1e16e44","upstreamTag":"v0.18.1","upstreamCommit":"a225ae50aee3d7ebb59139203cb84e8a6a3ff4bf","toolchain":{"go":"1.22.12","goChecksum":"${go_checksum}"},"protocolEpoch":"external-stream-v1","targetTriple":"${{ matrix.target }}","managerPath":"${manager_relative_path}","agentPath":"${agent_relative_path}","licensePolicy":"mixed-mit-sspl","ssplEnabled":true,"buildTags":${build_tags_json},"managerBuildTags":["mutagensidecar","mutagensspl"],"agentBuildTags":${agent_tags_json},"cgoEnabled":${{ matrix.cgo == '1' }},"watcher":"${{ matrix.watcher }}","releaseTag":"${GITHUB_REF_NAME}","managerSha256":"${manager_sha}","agentSha256":"${agent_sha}"}
+          {"format":"happier-mutagen-engine","schemaVersion":1,"component":"mutagen-engine","engineVersion":"${GITHUB_REF_NAME#mutagen-v}","forkCommit":"${fork_commit}","forkBranch":"happier/external-stream-v1","sourceRepository":"https://github.com/happier-dev/mutagen","sourceTag":"${GITHUB_REF_NAME}","sourceArchive":"happier-mutagen-source-${GITHUB_REF_NAME}.tar.gz","transportSpikeCommit":"cd8069cf8b945dfa0d0f47d8685322c6f1e16e44","upstreamTag":"v0.18.1","upstreamCommit":"a225ae50aee3d7ebb59139203cb84e8a6a3ff4bf","toolchain":{"go":"1.26.11","goChecksum":"${go_checksum}"},"protocolEpoch":"external-stream-v1","targetTriple":"${{ matrix.target }}","managerPath":"${manager_relative_path}","agentPath":"${agent_relative_path}","licensePolicy":"mixed-mit-sspl","ssplEnabled":true,"buildTags":${build_tags_json},"managerBuildTags":["mutagensidecar","mutagensspl"],"agentBuildTags":${agent_tags_json},"cgoEnabled":${{ matrix.cgo == '1' }},"watcher":"${{ matrix.watcher }}","releaseTag":"${GITHUB_REF_NAME}","managerSha256":"${manager_sha}","agentSha256":"${agent_sha}"}
           EOF
           (
             cd "${root}"
